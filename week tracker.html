@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UG Life Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #000000;
+    --surface: #0f0f0f;
+    --surface2: #161616;
+    --surface3: #1c1c1c;
+    --border: #2a2a2a;
+    --border-soft: #1c1c1c;
+
+    --teal:    #87ceeb;
+    --teal-dim: rgba(135,206,235,0.12);
+    --sage:    #a8c5a0;
+    --lavender:#b5a4d4;
+    --amber:   #e9c46a;
+    --coral:   #e07a5f;
+    --muted:   #6b7280;
+    --text:    #e8e8e8;
+    --text-dim:#888888;
+    --text-faint:#444444;
+
+    /* soothing muted pastels */
+    --score1: #c9a0a0;
+    --score2: #c4b07a;
+    --score3: #8fb8a0;
+    --score4: #87ceeb;
+    --score5: #a89fc4;
+
+    --radius: 10px;
+    --radius-sm: 6px;
+    --font-display: 'Sora', sans-serif;
+    --font-body: 'Sora', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: #000000;
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 15px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* ── LAYOUT ─────────────────────────────── */
+  .page { max-width: 780px; margin: 0 auto; padding: 48px 24px 80px; }
+
+  /* ── HEADER ─────────────────────────────── */
+  header { margin-bottom: 48px; }
+
+  .logo-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--teal-dim); border: 1px solid rgba(135,206,235,0.25);
+    border-radius: 99px; padding: 4px 14px 4px 10px;
+    font-size: 12px; font-weight: 500; color: var(--teal);
+    letter-spacing: 0.04em; text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+  .logo-badge::before { content:''; width:6px; height:6px; border-radius:50%; background:var(--teal); animation: pulse 2s infinite; }
+
+  @keyframes pulse {
+    0%,100%{ opacity:1; transform:scale(1); }
+    50%{ opacity:0.5; transform:scale(0.8); }
+  }
+
+  h1 {
+    font-family: var(--font-body);
+    font-size: clamp(32px, 6vw, 52px);
+    font-weight: 600;
+    line-height: 1.1;
+    color: var(--text);
+    letter-spacing: -0.02em;
+    margin-bottom: 16px;
+  }
+  h1 em { color: var(--teal); font-style: italic; }
+
+  .tagline {
+    color: var(--text-dim);
+    font-size: 15px;
+    line-height: 1.7;
+    max-width: 480px;
+  }
+
+  /* ── CARD ────────────────────────────────── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px 32px;
+    margin-bottom: 20px;
+    transition: border-color 0.2s;
+  }
+  .card:hover { border-color: #3d4552; }
+
+  .card-title {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--teal);
+    margin-bottom: 16px;
+  }
+
+  /* ── INPUTS ──────────────────────────────── */
+  label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-dim);
+    margin-bottom: 6px;
+  }
+
+  input[type="date"] {
+    background: var(--surface3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 14px;
+    padding: 10px 14px;
+    width: 220px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    color-scheme: dark;
+  }
+  input[type="date"]:focus {
+    border-color: var(--teal);
+    box-shadow: 0 0 0 3px rgba(135,206,235,0.12);
+  }
+
+  .help-text {
+    font-size: 12px;
+    color: var(--text-faint);
+    margin-top: 8px;
+    line-height: 1.5;
+  }
+
+  /* ── BUTTONS ─────────────────────────────── */
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 10px 20px;
+    border-radius: var(--radius-sm);
+    font-family: var(--font-body);
+    font-size: 14px;
+    font-weight: 500;
+    border: none;
+    cursor: pointer;
+    transition: all 0.18s;
+  }
+  .btn-primary {
+    background: var(--teal);
+    color: #0d1117;
+  }
+  .btn-primary:hover { background: #5de0d7; transform: translateY(-1px); box-shadow: 0 4px 16px rgba(135,206,235,0.25); }
+  .btn-primary:active { transform: translateY(0); }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--text-dim);
+    border: 1px solid var(--border);
+  }
+  .btn-ghost:hover { border-color: #3d4552; color: var(--text); background: var(--surface3); }
+
+  .btn-danger {
+    background: transparent;
+    color: var(--coral);
+    border: 1px solid rgba(224,122,95,0.3);
+  }
+  .btn-danger:hover { background: rgba(224,122,95,0.1); }
+
+  /* ── STATS GRID ──────────────────────────── */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  @media(max-width:580px){ .stats-grid { grid-template-columns: repeat(2,1fr); } }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    text-align: center;
+  }
+  .stat-value {
+    font-family: var(--font-body);
+    font-size: 26px;
+    font-weight: 600;
+    color: var(--teal);
+    display: block;
+    line-height: 1.1;
+    margin-bottom: 4px;
+  }
+  .stat-label { font-size: 11px; color: var(--text-faint); text-transform: uppercase; letter-spacing: 0.06em; }
+
+  /* ── PROGRESS BAR ────────────────────────── */
+  .progress-wrap { margin-bottom: 20px; }
+  .progress-meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-faint); margin-bottom: 6px; }
+  .progress-track {
+    height: 6px; background: var(--surface3); border-radius: 99px; overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--teal), var(--lavender));
+    border-radius: 99px;
+    transition: width 0.6s cubic-bezier(0.4,0,0.2,1);
+    width: 0%;
+  }
+
+  /* ── SEMESTER SECTION ────────────────────── */
+  .semester-block { margin-bottom: 32px; }
+  .semester-header {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 16px; padding-bottom: 12px;
+    border-bottom: 1px solid var(--border-soft);
+  }
+  .semester-pill {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 99px;
+    padding: 3px 12px;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--lavender);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  .semester-title {
+    font-family: var(--font-body);
+    font-size: 18px;
+    color: var(--text);
+  }
+  .semester-avg {
+    margin-left: auto;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--text-dim);
+  }
+
+  /* ── WEEK GRID ───────────────────────────── */
+  .week-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(68px, 1fr));
+    gap: 8px;
+  }
+
+  .week-cell {
+    aspect-ratio: 1;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.15s;
+    position: relative;
+    overflow: hidden;
+  }
+  .week-cell:hover { border-color: var(--teal); transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
+
+  .week-cell.is-current {
+    border-color: var(--teal);
+    box-shadow: 0 0 0 2px rgba(135,206,235,0.2), inset 0 0 20px rgba(135,206,235,0.04);
+  }
+  .week-cell.is-holiday { opacity: 0.55; }
+  .week-cell.is-future { opacity: 0.3; cursor: default; }
+  .week-cell.is-future:hover { transform: none; border-color: var(--border); box-shadow: none; }
+
+  .week-cell[data-score="1"] { background: rgba(201,160,160,0.12); border-color: rgba(201,160,160,0.35); }
+  .week-cell[data-score="2"] { background: rgba(196,176,122,0.12); border-color: rgba(196,176,122,0.35); }
+  .week-cell[data-score="3"] { background: rgba(143,184,160,0.12); border-color: rgba(143,184,160,0.35); }
+  .week-cell[data-score="4"] { background: rgba(135,206,235,0.12); border-color: rgba(135,206,235,0.35); }
+  .week-cell[data-score="5"] { background: rgba(168,159,196,0.12); border-color: rgba(168,159,196,0.35); }
+
+  .week-num { font-size: 10px; color: var(--text-faint); font-family: var(--font-mono); }
+  .week-score {
+    font-family: var(--font-body);
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1;
+  }
+  .week-cell[data-score="1"] .week-score { color: var(--score1); }
+  .week-cell[data-score="2"] .week-score { color: var(--score2); }
+  .week-cell[data-score="3"] .week-score { color: var(--score3); }
+  .week-cell[data-score="4"] .week-score { color: var(--score4); }
+  .week-cell[data-score="5"] .week-score { color: var(--score5); }
+
+  .week-dot {
+    width: 5px; height: 5px; border-radius: 50%;
+    background: var(--border); margin-top: 3px;
+  }
+  .week-cell.is-current .week-dot { background: var(--teal); animation: pulse 2s infinite; }
+  .week-cell[data-score] .week-dot { display: none; }
+
+  .week-tag {
+    position: absolute; top: 3px; right: 4px;
+    font-size: 8px; color: var(--text-faint);
+    font-family: var(--font-mono);
+  }
+
+  /* ── ACCORDION ───────────────────────────── */
+  .accordion-toggle {
+    background: none; border: none; cursor: pointer;
+    color: var(--text-dim); font-family: var(--font-body);
+    font-size: 13px; display: flex; align-items: center; gap: 6px;
+    padding: 0; margin-top: 12px; transition: color 0.15s;
+  }
+  .accordion-toggle:hover { color: var(--teal); }
+  .accordion-toggle .chevron { transition: transform 0.2s; }
+  .accordion-toggle.open .chevron { transform: rotate(90deg); }
+
+  .accordion-body { display: none; margin-top: 16px; }
+  .accordion-body.open { display: block; }
+
+  .override-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .override-row label { font-size: 12px; margin-bottom: 4px; }
+  .override-row input[type="date"] { width: 100%; font-size: 13px; padding: 8px 10px; }
+
+  .btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
+
+  /* ── MODAL ───────────────────────────────── */
+  .modal-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(4px);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 32px;
+    width: 100%; max-width: 400px;
+    animation: slideUp 0.2s ease;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+  }
+  @keyframes slideUp {
+    from { opacity:0; transform: translateY(16px); }
+    to   { opacity:1; transform: translateY(0); }
+  }
+
+  .modal-title {
+    font-family: var(--font-body);
+    font-size: 20px;
+    margin-bottom: 4px;
+    color: var(--text);
+  }
+  .modal-subtitle { font-size: 13px; color: var(--text-dim); margin-bottom: 24px; }
+
+  .score-buttons {
+    display: grid;
+    grid-template-columns: repeat(5,1fr);
+    gap: 8px;
+    margin-bottom: 24px;
+  }
+  .score-btn {
+    aspect-ratio: 1;
+    border-radius: var(--radius-sm);
+    border: 2px solid var(--border);
+    background: var(--surface2);
+    cursor: pointer;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 4px;
+    transition: all 0.15s;
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--text-dim);
+  }
+  .score-btn span { font-family: var(--font-body); font-size: 9px; text-transform: uppercase; letter-spacing: 0.06em; }
+  .score-btn:hover { transform: translateY(-2px); }
+  .score-btn[data-s="1"]:hover, .score-btn[data-s="1"].active { border-color: var(--score1); color: var(--score1); background: rgba(201,160,160,0.12); }
+  .score-btn[data-s="2"]:hover, .score-btn[data-s="2"].active { border-color: var(--score2); color: var(--score2); background: rgba(196,176,122,0.12); }
+  .score-btn[data-s="3"]:hover, .score-btn[data-s="3"].active { border-color: var(--score3); color: var(--score3); background: rgba(143,184,160,0.12); }
+  .score-btn[data-s="4"]:hover, .score-btn[data-s="4"].active { border-color: var(--score4); color: var(--score4); background: rgba(135,206,235,0.12); }
+  .score-btn[data-s="5"]:hover, .score-btn[data-s="5"].active { border-color: var(--score5); color: var(--score5); background: rgba(168,159,196,0.12); }
+
+  .modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
+
+  /* ── LEGEND ──────────────────────────────── */
+  .legend {
+    display: flex; gap: 16px; flex-wrap: wrap;
+    font-size: 11px; color: var(--text-faint);
+    margin-bottom: 24px;
+  }
+  .legend-item { display: flex; align-items: center; gap: 5px; }
+  .legend-dot {
+    width: 10px; height: 10px; border-radius: 2px; border: 1px solid;
+  }
+
+  /* ── QUOTE ───────────────────────────────── */
+  .quote-block {
+    margin-top: 48px;
+    padding: 28px 32px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--teal);
+    border-radius: var(--radius);
+  }
+  .quote-text {
+    font-family: var(--font-body);
+    font-style: italic;
+    font-size: 16px;
+    color: var(--text-dim);
+    line-height: 1.7;
+    margin-bottom: 10px;
+  }
+  .quote-attr { font-size: 12px; color: var(--text-faint); }
+
+  /* ── EMPTY STATE ─────────────────────────── */
+  .empty-state {
+    text-align: center;
+    padding: 48px 24px;
+    background: var(--surface);
+    border: 1px dashed var(--border);
+    border-radius: var(--radius);
+    margin-top: 8px;
+  }
+  .empty-icon { font-size: 36px; margin-bottom: 12px; opacity: 0.4; }
+  .empty-title { font-family: var(--font-body); font-size: 18px; color: var(--text-dim); margin-bottom: 6px; }
+  .empty-sub { font-size: 13px; color: var(--text-faint); }
+
+  /* ── TODAY / META ────────────────────────── */
+  .meta-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 8px;
+    font-size: 12px; color: var(--text-faint);
+    margin-bottom: 20px;
+    font-family: var(--font-mono);
+  }
+  .today-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 99px; padding: 4px 12px;
+    font-size: 12px; color: var(--text-dim);
+    font-family: var(--font-mono);
+  }
+
+  /* ── SCROLLBAR ───────────────────────────── */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+
+  /* ── TRANSITIONS ─────────────────────────── */
+  .fade-in { animation: fadeIn 0.4s ease; }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:none} }
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <!-- HEADER -->
+  <header>
+    <div class="logo-badge">UG Life</div>
+    <h1>UG Life <em>Tracker</em></h1>
+    <p class="tagline">
+      Enter the first day of your UG. Score each past week honestly, at the end of it.<br>
+      No one is watching. The record is yours alone.
+    </p>
+  </header>
+
+  <!-- SETUP CARD -->
+  <div class="card">
+    <div class="card-title">📅 Start Date</div>
+    <label for="startDate">First day of your undergraduate</label>
+    <input type="date" id="startDate">
+    <p class="help-text">All 4 years and 8 semesters are calculated from this date.<br>You can override individual semester dates below if needed.</p>
+
+    <div style="margin-top:18px; display:flex; gap:10px; flex-wrap:wrap;">
+      <button class="btn btn-primary" onclick="buildCalendar()">Build my calendar →</button>
+    </div>
+
+    <button class="accordion-toggle" id="overrideToggle" onclick="toggleOverride()">
+      <span class="chevron">›</span> Adjust individual semester dates
+    </button>
+
+    <div class="accordion-body" id="overrideBody">
+      <div class="override-grid" id="overrideGrid"></div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="saveOverrides()">Save & rebuild</button>
+        <button class="btn btn-danger" onclick="clearOverrides()">Clear all overrides</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats-grid" id="statsGrid">
+    <div class="stat-card">
+      <span class="stat-value" id="statElapsed">—</span>
+      <span class="stat-label">weeks elapsed</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-value" id="statScored">—</span>
+      <span class="stat-label">weeks scored</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-value" id="statAvg">—</span>
+      <span class="stat-label">average score</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-value" id="statRemaining">—</span>
+      <span class="stat-label">weeks remaining</span>
+    </div>
+  </div>
+
+  <!-- PROGRESS -->
+  <div class="progress-wrap" id="progressWrap" style="display:none">
+    <div class="progress-meta">
+      <span id="progressLabel">Progress</span>
+      <span id="progressPct">0%</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+  </div>
+
+  <!-- META BAR -->
+  <div class="meta-bar" id="metaBar" style="display:none">
+    <div class="today-badge">Today: <span id="todayLabel">—</span></div>
+    <div class="legend">
+      <span class="legend-item"><span class="legend-dot" style="background:rgba(201,160,160,0.3);border-color:var(--score1)"></span>poor</span>
+      <span class="legend-item"><span class="legend-dot" style="background:rgba(196,176,122,0.3);border-color:var(--score2)"></span>low</span>
+      <span class="legend-item"><span class="legend-dot" style="background:rgba(143,184,160,0.3);border-color:var(--score3)"></span>okay</span>
+      <span class="legend-item"><span class="legend-dot" style="background:rgba(135,206,235,0.3);border-color:var(--score4)"></span>good</span>
+      <span class="legend-item"><span class="legend-dot" style="background:rgba(168,159,196,0.3);border-color:var(--score5)"></span>great</span>
+      <span class="legend-item"><span class="legend-dot" style="background:rgba(135,206,235,0.2);border-color:var(--teal)"></span>this week</span>
+    </div>
+  </div>
+
+  <!-- CALENDAR OUTPUT -->
+  <div id="calendarOutput"></div>
+
+  <!-- EMPTY STATE -->
+  <div class="empty-state" id="emptyState">
+    <div class="empty-icon">🗓</div>
+    <div class="empty-title">Your calendar awaits</div>
+    <div class="empty-sub">Enter your start date above and click <strong style="color:var(--text-dim)">"Build my calendar"</strong></div>
+  </div>
+
+  <!-- QUOTE -->
+  <div class="quote-block">
+    <div class="quote-text">"The question is not whether you'll be distracted and lazy sometimes. The question is whether you'll notice, and what you'll do next."</div>
+    <div class="quote-attr">— adapted from Oliver Burkeman</div>
+  </div>
+
+</div>
+
+<!-- SCORE MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-title" id="modalTitle">Week</div>
+    <div class="modal-subtitle">How productive and meaningful was this week, in your honest assessment?</div>
+    <div class="score-buttons">
+      <button class="score-btn" data-s="1" onclick="selectScore(1)"><span style="font-size:22px">1</span><span>poor</span></button>
+      <button class="score-btn" data-s="2" onclick="selectScore(2)"><span style="font-size:22px">2</span><span>low</span></button>
+      <button class="score-btn" data-s="3" onclick="selectScore(3)"><span style="font-size:22px">3</span><span>okay</span></button>
+      <button class="score-btn" data-s="4" onclick="selectScore(4)"><span style="font-size:22px">4</span><span>good</span></button>
+      <button class="score-btn" data-s="5" onclick="selectScore(5)"><span style="font-size:22px">5</span><span>great</span></button>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-danger" id="clearScoreBtn" onclick="clearScore()" style="display:none">Clear score</button>
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveScore()">Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ──────────────────────────────────────────
+// DATA
+// ──────────────────────────────────────────
+let scores   = JSON.parse(localStorage.getItem('uglt_scores')   || '{}');
+let overrides= JSON.parse(localStorage.getItem('uglt_overrides') || '{}');
+let startDate= localStorage.getItem('uglt_start') || '';
+let activeWeekKey = null;
+let selectedScore  = null;
+
+const SEM_LABELS = [
+  'Year 1 — Semester 1','Year 1 — Semester 2',
+  'Year 2 — Semester 1','Year 2 — Semester 2',
+  'Year 3 — Semester 1','Year 3 — Semester 2',
+  'Year 4 — Semester 1','Year 4 — Semester 2',
+];
+const WEEKS_PER_SEM = 26; // ~6 months per semester
+
+// ──────────────────────────────────────────
+// HELPERS
+// ──────────────────────────────────────────
+function parseDate(s){ const [y,m,d]=s.split('-').map(Number); return new Date(y,m-1,d); }
+function fmtDate(d){ return d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}); }
+function fmtKey(d){ return d.toISOString().slice(0,10); }
+function addDays(d,n){ const r=new Date(d); r.setDate(r.getDate()+n); return r; }
+function mondayOf(d){ const r=new Date(d); const day=r.getDay(); const diff=day===0?-6:1-day; r.setDate(r.getDate()+diff); return r; }
+function isHoliday(w){ /* simple: weeks 14–17 and 40–43 of each semester are holiday stubs */ return false; }
+
+// ──────────────────────────────────────────
+// INIT
+// ──────────────────────────────────────────
+window.onload = () => {
+  if(startDate){ document.getElementById('startDate').value=startDate; buildCalendar(); }
+  buildOverrideInputs();
+};
+
+// ──────────────────────────────────────────
+// BUILD OVERRIDE GRID (8 semesters)
+// ──────────────────────────────────────────
+function buildOverrideInputs(){
+  const grid = document.getElementById('overrideGrid');
+  grid.innerHTML = '';
+  for(let i=0;i<8;i++){
+    const row = document.createElement('div');
+    row.className = 'override-row';
+    row.innerHTML = `<label>Sem ${i+1} start</label><input type="date" id="ov_${i}" value="${overrides['sem'+i]||''}">`;
+    grid.appendChild(row);
+  }
+}
+
+function toggleOverride(){
+  const btn = document.getElementById('overrideToggle');
+  const body= document.getElementById('overrideBody');
+  btn.classList.toggle('open');
+  body.classList.toggle('open');
+}
+
+function saveOverrides(){
+  for(let i=0;i<8;i++){
+    const v = document.getElementById('ov_'+i).value;
+    if(v) overrides['sem'+i]=v; else delete overrides['sem'+i];
+  }
+  localStorage.setItem('uglt_overrides', JSON.stringify(overrides));
+  buildCalendar();
+}
+
+function clearOverrides(){
+  overrides={};
+  localStorage.removeItem('uglt_overrides');
+  buildOverrideInputs();
+  buildCalendar();
+}
+
+// ──────────────────────────────────────────
+// BUILD CALENDAR
+// ──────────────────────────────────────────
+function buildCalendar(){
+  const val = document.getElementById('startDate').value;
+  if(!val) return;
+  startDate=val;
+  localStorage.setItem('uglt_start', val);
+
+  const base = mondayOf(parseDate(val));
+  const today = new Date();
+  const todayMonday = mondayOf(today);
+
+  let totalWeeks=0;
+  let elapsedWeeks=0;
+  let scoredWeeks=0;
+  let scoreSum=0;
+
+  const output = document.getElementById('calendarOutput');
+  output.innerHTML='';
+  document.getElementById('emptyState').style.display='none';
+  document.getElementById('metaBar').style.display='flex';
+  document.getElementById('progressWrap').style.display='block';
+  document.getElementById('todayLabel').textContent = fmtDate(today);
+
+  for(let si=0;si<8;si++){
+    let semStart;
+    if(overrides['sem'+si]){
+      semStart = mondayOf(parseDate(overrides['sem'+si]));
+    } else {
+      semStart = addDays(base, si * WEEKS_PER_SEM * 7);
+    }
+
+    const block = document.createElement('div');
+    block.className='semester-block fade-in';
+    block.style.animationDelay = (si*0.06)+'s';
+
+    // Compute semester avg
+    let semScoreSum=0, semScored=0;
+    for(let w=0;w<WEEKS_PER_SEM;w++){
+      const wStart = addDays(semStart, w*7);
+      const key = fmtKey(wStart);
+      if(scores[key]){ semScoreSum+=scores[key]; semScored++; }
+    }
+    const semAvg = semScored ? (semScoreSum/semScored).toFixed(1) : '—';
+
+    block.innerHTML=`
+      <div class="semester-header">
+        <span class="semester-pill">Sem ${si+1}</span>
+        <span class="semester-title">${SEM_LABELS[si]}</span>
+        <span class="semester-avg">avg ${semAvg}</span>
+      </div>
+      <div class="week-grid" id="sg_${si}"></div>
+    `;
+    output.appendChild(block);
+
+    const grid = block.querySelector(`#sg_${si}`);
+
+    for(let w=0;w<WEEKS_PER_SEM;w++){
+      const wStart  = addDays(semStart, w*7);
+      const wEnd    = addDays(wStart, 6);
+      const key     = fmtKey(wStart);
+      const isCurrent = fmtKey(todayMonday)===key;
+      const isPast  = wEnd < todayMonday;
+      const isFuture= wStart > todayMonday;
+
+      totalWeeks++;
+      if(!isFuture) elapsedWeeks++;
+      const sc = scores[key];
+      if(sc){ scoredWeeks++; scoreSum+=sc; }
+
+      const cell = document.createElement('div');
+      cell.className = 'week-cell'
+        +(isCurrent?' is-current':'')
+        +(isFuture?' is-future':'');
+      if(sc) cell.setAttribute('data-score',sc);
+      cell.title = `Week ${w+1}: ${fmtDate(wStart)} – ${fmtDate(wEnd)}`;
+
+      cell.innerHTML=`
+        <span class="week-tag">${w===0?fmtDate(wStart).slice(3):''}</span>
+        <span class="week-num">W${w+1}</span>
+        ${sc ? `<span class="week-score">${sc}</span>` : '<span class="week-dot"></span>'}
+      `;
+
+      if(!isFuture){
+        cell.onclick = () => openModal(key, w+1, si+1, wStart, wEnd, isCurrent);
+      }
+
+      grid.appendChild(cell);
+    }
+  }
+
+  // Update stats
+  document.getElementById('statElapsed').textContent   = elapsedWeeks;
+  document.getElementById('statScored').textContent    = scoredWeeks;
+  document.getElementById('statAvg').textContent       = scoredWeeks ? (scoreSum/scoredWeeks).toFixed(1) : '—';
+  document.getElementById('statRemaining').textContent = Math.max(0, totalWeeks-elapsedWeeks);
+
+  const pct = totalWeeks ? Math.round((elapsedWeeks/totalWeeks)*100) : 0;
+  document.getElementById('progressPct').textContent = pct+'%';
+  document.getElementById('progressFill').style.width = pct+'%';
+  document.getElementById('progressLabel').textContent = 'UG journey progress';
+}
+
+// ──────────────────────────────────────────
+// MODAL
+// ──────────────────────────────────────────
+function openModal(key, weekNum, semNum, wStart, wEnd, isCurrent){
+  activeWeekKey = key;
+  selectedScore = scores[key] || null;
+
+  document.getElementById('modalTitle').textContent =
+    `Year ${Math.ceil(semNum/2)}, Sem ${((semNum-1)%2)+1} — Week ${weekNum}`;
+  document.querySelector('.modal-subtitle').textContent =
+    `${fmtDate(wStart)} – ${fmtDate(wEnd)}${isCurrent?' · This week':''}`;
+
+  document.querySelectorAll('.score-btn').forEach(b=>{
+    b.classList.toggle('active', parseInt(b.dataset.s)===selectedScore);
+  });
+  document.getElementById('clearScoreBtn').style.display = scores[key] ? 'inline-flex' : 'none';
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function closeModal(){
+  document.getElementById('modalOverlay').classList.remove('open');
+  activeWeekKey=null; selectedScore=null;
+}
+
+function selectScore(n){
+  selectedScore=n;
+  document.querySelectorAll('.score-btn').forEach(b=>{
+    b.classList.toggle('active', parseInt(b.dataset.s)===n);
+  });
+}
+
+function saveScore(){
+  if(!activeWeekKey||!selectedScore) return;
+  scores[activeWeekKey]=selectedScore;
+  localStorage.setItem('uglt_scores', JSON.stringify(scores));
+  closeModal();
+  buildCalendar();
+}
+
+function clearScore(){
+  if(!activeWeekKey) return;
+  delete scores[activeWeekKey];
+  localStorage.setItem('uglt_scores', JSON.stringify(scores));
+  closeModal();
+  buildCalendar();
+}
+
+// Close modal on overlay click
+document.getElementById('modalOverlay').addEventListener('click', e=>{
+  if(e.target===e.currentTarget) closeModal();
+});
+</script>
+</body>
+</html>
