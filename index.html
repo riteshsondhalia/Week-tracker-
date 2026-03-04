@@ -678,10 +678,28 @@ function buildCalendar(){
   const today = new Date();
   const todayMonday = mondayOf(today);
 
-  let totalWeeks=0;
-  let elapsedWeeks=0;
-  let scoredWeeks=0;
-  let scoreSum=0;
+  // Pre-compute ALL 8 semester start dates first
+  const semStarts = [];
+  for(let si=0; si<8; si++){
+    if(overrides['sem'+si]){
+      semStarts.push(mondayOf(parseDate(overrides['sem'+si])));
+    } else {
+      semStarts.push(addDays(base, si * WEEKS_PER_SEM * 7));
+    }
+  }
+  // Sentinel end: last sem start + default weeks
+  const ugEnd = addDays(semStarts[7], WEEKS_PER_SEM * 7);
+
+  // Week count for each semester = exact weeks until next sem starts (no overlap, no gap)
+  function weeksInSem(si){
+    const start = semStarts[si];
+    const end   = si < 7 ? semStarts[si + 1] : ugEnd;
+    const days  = Math.round((end - start) / (1000 * 60 * 60 * 24));
+    const w = Math.floor(days / 7);
+    return Math.max(1, Math.min(w, 60)); // sanity: between 1 and 60 weeks
+  }
+
+  let totalWeeks=0, elapsedWeeks=0, scoredWeeks=0, scoreSum=0;
 
   const output = document.getElementById('calendarOutput');
   output.innerHTML='';
@@ -691,12 +709,8 @@ function buildCalendar(){
   document.getElementById('todayLabel').textContent = fmtDate(today);
 
   for(let si=0;si<8;si++){
-    let semStart;
-    if(overrides['sem'+si]){
-      semStart = mondayOf(parseDate(overrides['sem'+si]));
-    } else {
-      semStart = addDays(base, si * WEEKS_PER_SEM * 7);
-    }
+    const semStart = semStarts[si];
+    const numWeeks = weeksInSem(si);
 
     const block = document.createElement('div');
     block.className='semester-block fade-in';
@@ -704,9 +718,8 @@ function buildCalendar(){
 
     // Compute semester avg
     let semScoreSum=0, semScored=0;
-    for(let w=0;w<WEEKS_PER_SEM;w++){
-      const wStart = addDays(semStart, w*7);
-      const key = fmtKey(wStart);
+    for(let w=0;w<numWeeks;w++){
+      const key = fmtKey(addDays(semStart, w*7));
       if(scores[key]){ semScoreSum+=scores[key]; semScored++; }
     }
     const semAvg = semScored ? (semScoreSum/semScored).toFixed(1) : '—';
@@ -715,7 +728,7 @@ function buildCalendar(){
       <div class="semester-header">
         <span class="semester-pill">Sem ${si+1}</span>
         <span class="semester-title">${SEM_LABELS[si]}</span>
-        <span class="semester-avg">avg ${semAvg}</span>
+        <span class="semester-avg">avg ${semAvg} &middot; ${numWeeks}w</span>
       </div>
       <div class="week-grid" id="sg_${si}"></div>
     `;
@@ -723,12 +736,11 @@ function buildCalendar(){
 
     const grid = block.querySelector(`#sg_${si}`);
 
-    for(let w=0;w<WEEKS_PER_SEM;w++){
+    for(let w=0;w<numWeeks;w++){
       const wStart  = addDays(semStart, w*7);
       const wEnd    = addDays(wStart, 6);
       const key     = fmtKey(wStart);
       const isCurrent = fmtKey(todayMonday)===key;
-      const isPast  = wEnd < todayMonday;
       const isFuture= wStart > todayMonday;
 
       totalWeeks++;
